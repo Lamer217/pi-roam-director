@@ -1,0 +1,8 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "agent-reach",
+	"version": "0.0.0",
+	"title": "Accounts",
+	"description": "Test only: a stand-in for the Agent Reach plugin's account tools.",
+	"requires": ["pi.harness"]
+}

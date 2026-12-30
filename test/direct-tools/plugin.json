@@ -1,0 +1,7 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "acme.direct-tools",
+	"version": "0.0.0",
+	"title": "Direct tools",
+	"description": "Test only: places and things tools the model may call without Code mode."
+}

@@ -1,0 +1,9 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "roam.director",
+	"version": "0.3.0",
+	"title": "Director mode",
+	"description": "Pi plans and checks while workers on the models you choose do the work.",
+	"icon": "call_split",
+	"requires": ["pi.harness", "pi.mentions", "pi.providers", "pi.sessions", "pi.subagents", "pi.transcript"]
+}

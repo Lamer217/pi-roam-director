@@ -1,0 +1,8 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "roam.auto-effort",
+	"version": "0.8.0",
+	"title": "Auto effort",
+	"description": "Test only: what Auto effort 0.8 offers other plugins, under the name it had.",
+	"requires": ["pi.harness"]
+}

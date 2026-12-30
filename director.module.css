@@ -1,0 +1,72 @@
+/* On: the fill Pi gives a composer switch left on (chat mode's), with an edge where fills aren't drawn. */
+.toggle {
+	--edge: transparent;
+}
+
+.toggle[aria-pressed="true"] {
+	border: var(--semantic-dimension-border-width-default) solid var(--edge);
+	background: var(--semantic-color-background-fill-ghost-neutral-active);
+	color: var(--semantic-color-icon-primary);
+}
+
+@media (prefers-contrast: more) {
+	.toggle[aria-pressed="true"] {
+		--edge: var(--semantic-color-border-primary);
+	}
+}
+
+@media (forced-colors: active) {
+	.toggle[aria-pressed="true"] {
+		--edge: ButtonText;
+	}
+}
+
+/* As tall as its button, so it stands level with Send. */
+.place {
+	display: flex;
+}
+
+.refusal {
+	max-inline-size: 18rem;
+	padding: var(--semantic-dimension-space-padding-medium);
+}
+
+/* The line under the composer: quiet words, then their actions, wrapping on a phone. */
+.line {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: var(--semantic-dimension-space-gap-x-small) var(--semantic-dimension-space-gap-small);
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-primary);
+}
+
+/* The × stays at the end of its words. */
+.line[data-director-line="stopping"] {
+	flex-wrap: nowrap;
+}
+
+.actions {
+	display: flex;
+	gap: var(--semantic-dimension-space-gap-x-small);
+}
+
+.formActions {
+	display: flex;
+	justify-content: flex-end;
+	gap: var(--semantic-dimension-space-gap-small);
+}
+
+.role {
+	display: flex;
+	flex-direction: column;
+}
+
+.model {
+	color: var(--semantic-color-text-primary);
+}
+
+.needs {
+	color: var(--semantic-color-text-warning);
+}

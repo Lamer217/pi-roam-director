@@ -1,0 +1,123 @@
+// The plugin's shared data: the settings (`RolesKind`), a session's mode for its people (`Director`), and the mentions
+// that start a new session in the mode or without it.
+
+import {
+	arr,
+	bool,
+	editor,
+	int,
+	lit,
+	method,
+	nul,
+	obj,
+	opt,
+	Session,
+	SessionId,
+	type Static,
+	str,
+	union,
+	viewer,
+} from "@earendil-works/pi-roam/v1";
+import { ModelChoice } from "@earendil-works/pi-roam/v1/harness";
+import { defineMentionType } from "@earendil-works/pi-roam/v1/mentions";
+import { messages } from "./messages.ts";
+import { directorPlugin } from "./plugin.ts";
+
+export const RoleName = str({ min: 1, max: 40 });
+
+const fixedRole = { name: RoleName, about: str({ max: 400 }), model: union([ModelChoice, nul()]) };
+
+/** A role at its fixed level, off Auto: how the list of roles is stored (server.ts). */
+export const FixedRole = obj(fixedRole);
+export type FixedRole = Static<typeof FixedRole>;
+
+/**
+ * A kind of worker: what it is for, and the model it runs on (`null`: none chosen, so it can't be used). With `auto`
+ * Auto effort judges the thinking level of each task, and of each message to a worker that isn't working;
+ * `model.thinking` stays the role's fixed level, which its workers run at where Auto effort isn't there.
+ */
+export const Role = obj({ ...fixedRole, auto: opt(lit(true)) });
+export type Role = Static<typeof Role>;
+
+export const MAX_ROLES = 20;
+export const Roles = arr(Role, { max: MAX_ROLES });
+
+/** `role` at its fixed level, off Auto. */
+export function fixed({ name, about, model }: Role): FixedRole {
+	return { name, about, model };
+}
+
+/** The roles a new Pi starts with, without models: those are the person's to choose. */
+export const FIRST_ROLES: readonly Role[] = [
+	{
+		name: "fast",
+		about: "Mechanical, well-specified work: small edits, renames, boilerplate, running checks, gathering facts.",
+		model: null,
+	},
+	{
+		name: "good",
+		about: "Work that needs judgement: design, debugging, larger changes, reviewing another worker's result.",
+		model: null,
+	},
+];
+
+/** The Director settings: one in Pi, and one more at each place that overrides it. The nearest applies. */
+export const RolesKind = directorPlugin.thing("roles", {
+	version: 1,
+	make: { atLeast: editor, for: "people" },
+	override: true,
+	state: {
+		roles: Roles,
+		/** Whether new chats start in Director mode, where a role can be used. */
+		onByDefault: bool(),
+	},
+	methods: {
+		/** Writes `role` in place of the one named `was`, or adds it. */
+		saveRole: method(obj({ was: opt(RoleName), role: Role })),
+		removeRole: method(obj({ name: RoleName })),
+		setOnByDefault: method(obj({ on: bool() })),
+	},
+	ticks: {
+		read: { label: messages.message("tickRead"), gives: ["roles", "onByDefault"], atLeast: viewer },
+		use: { label: messages.message("tickUse"), for: "agents", gives: ["read"], atLeast: viewer },
+		edit: {
+			label: messages.message("tickEdit"),
+			for: "people",
+			gives: ["read", "saveRole", "removeRole", "setOnByDefault"],
+			atLeast: editor,
+		},
+	},
+	input: obj({ roles: opt(Roles), onByDefault: opt(bool()) }),
+	seed: { name: "Director", input: {} },
+});
+
+/**
+ * Whether the mode is on, and how many workers the last exit asked to stop that aren't known to have stopped.
+ * `undecided`: nobody chose yet, and the session's first message will start in the mode if the settings say so.
+ */
+export const Mode = obj({ on: bool(), stopping: int({ min: 0 }), undecided: bool() });
+
+/** Session `session`'s mode, on its worker. Its ticks are the session's own of the same names. */
+export const Director = directorPlugin.remote("director", {
+	version: 1,
+	params: { session: SessionId },
+	hostAddress: ({ session }) => Session({ session }),
+	admission: obj({}),
+	state: { mode: Mode },
+	methods: { enter: method(), exit: method(), dismiss: method() },
+	ticks: {
+		read: { gives: ["mode"] },
+		configure: { gives: ["enter", "exit", "dismiss"] },
+	},
+});
+
+/**
+ * In a new session's first message: turns the mode on before that message starts the agent. The start screen has no
+ * session to turn on yet and offers plugins no hook on its send, so the message itself carries the choice.
+ */
+export const DirectorMention = defineMentionType(directorPlugin.id("start"), obj({}));
+export const MENTION_LABEL = "Director";
+
+/** In a new session's first message: starts it without the mode where new chats start in it. */
+export const DirectorOffMention = defineMentionType(directorPlugin.id("off"), obj({}));
+export const OFF_LABEL = "Director off";

@@ -1,0 +1,8 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "roam.wire-provider",
+	"version": "0.0.0",
+	"title": "Wire provider",
+	"description": "For tests: pi-ai's own request code, its requests sent to a server on this machine.",
+	"requires": ["pi.harness", "pi.providers", "pi.sessions"]
+}
