@@ -21,7 +21,7 @@ pi-roam plugin install git:github.com/Lamer217/pi-roam-director
 That follows the repository. To stay on one version, name its tag:
 
 ```sh
-pi-roam plugin install git:github.com/Lamer217/pi-roam-director@v0.9.0
+pi-roam plugin install git:github.com/Lamer217/pi-roam-director@v0.9.1
 ```
 
 Or from npm:
@@ -113,45 +113,42 @@ These are plugins of the author's own Pi. They aren't published, aren't part of 
 
 ## Updating from 0.8
 
-Up to 0.8 the plugin was named `roam.director`. For Pi Roam 0.9 is another plugin, so the old one goes in the same Apply that brings this one. Everything carries over by itself:
+Up to 0.8 the plugin was named `roam.director`. For Pi Roam it is another plugin since, so the old one goes in the same Apply that brings this one. Nothing has to be set up again:
 
-- the roles, those on `auto` too, and **Start new chats in Director mode**, for the whole Pi and for every place with settings of its own;
-- where Director is disabled;
-- each chat's mode: on stays on, off stays off, with the same workers under the same names;
-- the marks in messages you sent and in drafts.
+- The settings are the same ones as before, for the whole Pi and for every place with settings of its own: the roles, those on `auto` too, **Start new chats in Director mode**, where Director is disabled, and whom you gave a role on them. Archived projects have theirs when you restore them.
+- Each chat's mode carries over: on stays on, off stays off, with the same workers under the same names.
+- The marks in messages you sent and in drafts still show and still count.
 
 ### Do it
 
 It takes one Apply and no restart. Workers may be working meanwhile: they go on and report to Pi. The best moment is while Pi itself isn't in the middle of an answer: a worker it is just starting on `auto` can be refused then, and has to be started again.
 
 1. For a copy to fall back on, stop Pi, copy the folder that `pi-roam paths` names as `data`, and start Pi again.
-2. **Installed from a folder:** put the files of 0.9 in that same folder, in place of all the old ones (`git checkout v0.9.0` does it in a clone). Then run `pi-roam apply`, or press **Apply** on the Plugins page. That page may say the plugin needs an install; it doesn't.
+2. **Installed from a folder:** put the files of 0.9.1 in that same folder, in place of all the old ones (`git checkout v0.9.1` does it in a clone). Then run `pi-roam apply`, or press **Apply** on the Plugins page. That page may say the plugin needs an install; it doesn't.
 
-   **To install from GitHub or npm instead:** install 0.9 first, with a command from [Install](#install). It says `not rolled out yet` and `served twice`, as the old one is still there. Then run `pi-roam plugin remove <the old folder>`, which brings 0.9 in. Between the two Pi keeps its limits but can't reach its workers. **Keep to this order:** with the old one removed first, Pi has no limits until 0.9 is installed.
-3. Update Auto effort to 0.9 as well, if you use it. Both can go in the same Apply. Until then roles on `auto` run at their fixed level.
+   **To install from GitHub or npm instead:** install 0.9.1 first, with a command from [Install](#install). It says `not rolled out yet` and `served twice`, as the old one is still there. Then run `pi-roam plugin remove <the old folder>`, which brings 0.9.1 in. Between the two Pi keeps its limits but can't reach its workers. **Keep to this order:** with the old one removed first, Pi has no limits until 0.9.1 is installed.
+3. Update Auto effort to 0.9 or later as well, if you use it. Both can go in the same Apply. Until then roles on `auto` run at their fixed level.
 4. Look at **Settings → Director** for your roles, and at a chat that was in Director mode: the line under the composer still says so. Ask Pi there to list its workers.
 
 A chat that isn't open is carried over when it is next opened.
 
-### What you see after it
-
-- A second **Director** row in Settings, marked "A thing", and one in each place that had settings of its own. Those are the old settings. Nothing uses them, but going back does, so leave them. The plugin's own row is the one with the forked arrow.
-- If you gave someone a role on the old settings themselves, give it to them again on the new ones.
-- A project that was archived during the update gets its own settings, and is disabled again where it was, the first time Pi starts after you restored it.
-- Pi's tools have new names, `lamer217__director__start` and so on, instead of `roam__director__start`. Pi learns them by itself. Change them in prompts of your own that name them.
+Pi's tools have new names, `lamer217__director__start` and so on, instead of `roam__director__start`. Pi learns them by itself. Change them in prompts of your own that name them.
 
 ### Go back to 0.8.0
 
 The same way: put the files of 0.8.0 back in the folder and apply, or install that folder first and then remove this one. Update Auto effort back too, as 0.8.0 finds only its version 0.8 or older.
 
-0.8.0 finds what it had at the update: its roles, its default, and each chat's mode and workers. It doesn't know what you did on 0.9:
+The settings stay as they are, with everything you changed since, in both directions. Each chat's mode and workers are kept apart, so 0.8.0 has those from the update:
 
-- Changes to the settings since are not there.
 - Chats that were in Director mode at the update are in it again, also those you turned off since. Chats you started since are not.
 - Workers Pi started since stay in the **Subagents** list, but Pi doesn't list them as its own.
 - Marks in messages sent since show as plain words.
 
-When you come forward again, 0.9 has everything as you left it on 0.9. What you changed on 0.8.0 in between isn't taken over, except in chats you never opened on 0.9, and in the settings of the whole Pi if you never changed them on 0.9.
+When you come forward again, each chat has the mode and workers it had here. What you changed about them on 0.8.0 isn't taken over, except in chats you never opened here.
+
+### From 0.9.0
+
+0.9.0 was out for a few hours and kept its settings apart from the older ones. The first start of 0.9.1 takes over what you set there, for the whole Pi and for every project that isn't archived, and it counts instead of what 0.8 had. Projects archived at that moment are not imported, and the row marked "A thing" that 0.9.0 leaves in Settings stays, as Pi lets nobody remove it. Where you disabled Director on 0.9.0, or whom you gave a role on its settings, isn't taken over: do that again.
 
 ## Develop
 
@@ -170,7 +167,8 @@ The tests start Pis of their own in temporary folders, with Pi Roam's test model
 
 Tests with the real Auto effort need its source, version 0.9 or later: in the folder `AUTO_EFFORT` names, else in `pi-roam-auto-effort` beside this one. Without it they are skipped. `auto-effort/` is a copy of its `api/`; when that changes, a test fails until you copy it again.
 
-- What an install from before the rename keeps, and how: `settings-before.ts`, `mode-before.ts` and their tests. The old versions they start from are in `test/director-0.2.0`, `-0.3.0` and `-0.8.0`.
+- The settings keep the names of `roam.director` for good: `contract.ts` and `stored-settings.ts` say why, and a test fails when one changes.
+- What an older install keeps, and how: `mode-before.ts`, `import-0.9.0.ts`, and the tests `mode-before` and `settings-before`. The old versions they start from are in `test/director-0.2.0`, `-0.3.0`, `-0.8.0` and `-0.9.0`.
 - The pictures above: `test/browser/pictures.ts`.
 
 ## License

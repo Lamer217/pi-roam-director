@@ -45,8 +45,8 @@ import {
 } from "@earendil-works/pi-roam/v1/worker";
 import { SessionSettings } from "@earendil-works/pi-roam/v1/worker/harness";
 import { stopConversation } from "@earendil-works/pi-roam/v1/worker/sessions";
+import { before } from "../before-rename.ts";
 import { Director, RolesKind } from "../contract.ts";
-import { directorPlugin } from "../plugin.ts";
 import { DirectorDoc } from "../state.ts";
 import { Accounts, SOCKET_ENV } from "./accounts/contract.ts";
 import { ACCOUNTS, PLUGIN } from "./plugin.ts";
@@ -208,7 +208,7 @@ async function make(t: TestContext, mode: "on" | "off" | "missing", enterNow = t
 		);
 		await h.held(override, (entry) => entry.granted.has("use"), context);
 	}
-	const rolesThing = (await store.madeBy({ kind: "plugin", plugin: directorPlugin.name }, RolesKind.name, context))[0]!
+	const rolesThing = (await store.madeBy({ kind: "plugin", plugin: before.name }, RolesKind.name, context))[0]!
 		.thing as ThingId;
 	const client = await server.client(owner, context);
 	await client.root(async (ctx) => {

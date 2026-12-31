@@ -37,6 +37,8 @@ const fixture = (name: string) => installed(fileURLToPath(new URL(`./${name}/`, 
 
 export const PLUGIN = installed(ROOT);
 
+/** 0.9.0, whose settings alone had another name: its settings' server side. */
+export const V090 = fixture("director-0.9.0");
 /**
  * The versions from before the plugin was renamed, `roam.director`: 0.8.0 whole, and the settings alone as 0.2.0 and 0.3.0
  * stored them.

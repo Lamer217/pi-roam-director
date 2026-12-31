@@ -1,3 +1,16 @@
+## [0.9.1]
+
+### Fixed
+
+- After an update from 0.8 there is one **Director** row in Settings again, with everything as it was: 0.9.0 made a second one beside the old, which showed as "A thing". Roles you gave people on the settings stay too, and archived projects have their settings as soon as you restore them.
+
+### Changed
+
+- 0.8.0 and this version now use the same settings, so what you change on one is there on the other when you go back or forward.
+- What you set on 0.9.0 is taken over at the first start, for the whole Pi and for projects that aren't archived. The row 0.9.0 made stays, as Pi lets nobody remove it. The README's "From 0.9.0" says what isn't taken over.
+
+You can go back to 0.8.0 with the settings as they are now. Each chat's mode and workers are then those from the update.
+
 ## [0.9.0]
 
 ### Added
@@ -7,12 +20,11 @@
 ### Changed
 
 - The plugin's name is now `lamer217.director`; before, it was `roam.director`. The old one goes in the same Apply that brings this one: the README's "Updating from 0.8" says how, and what order keeps Pi's limits in place. Roles, the default for new chats, the settings of projects, where Director is disabled, and each chat's mode and workers carry over. Workers may be working meanwhile.
-- Pi keeps the old settings as a second **Director** row, marked "A thing", which nothing uses. A role you gave someone on the old settings themselves is to be given again.
 - Pi's tools are now `lamer217__director__start`, `__start_reader`, `__send`, `__pause` and `__list`. Prompts of your own that name the old ones, `roam__director__…`, need the new names.
 - Roles on `auto` need Auto effort 0.9 or later, which was renamed too. With an older one they run at their fixed level.
 - Pi is told only of web and account tools that are there. Without the Firecrawl and Agent Reach plugins, which are private and optional, it gives every URL to a worker.
 
-You can go back to 0.8.0: it finds what it had at the update, and nothing you did on 0.9.
+Update to 0.9.1 rather than to this version: it shares its settings with 0.8.0, so you can go back with them as they are.
 
 ## [0.8.0]
 

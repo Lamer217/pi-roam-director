@@ -1,5 +1,6 @@
 // The page after the plugin was renamed, over a Pi that had version 0.8.0 (`roam.director`): the chips in messages sent
-// and drafts written then, and what the settings show. A full page, as the plugin changes under it.
+// and drafts written then, and what the settings show, there and on a new install. A full page, as the plugin changes
+// under it.
 // Screenshots go to DIRECTOR_SCREENSHOTS.
 
 import assert from "node:assert/strict";
@@ -16,6 +17,7 @@ import { OneThing, Things } from "@earendil-works/pi-roam/v1/server";
 import {
 	DESKTOP,
 	ids,
+	type OpenedPage,
 	openPage,
 	owner,
 	TEST_MODEL_PROVIDER,
@@ -27,7 +29,26 @@ import { PLUGIN, updatable, V080 } from "../plugin.ts";
 
 const SHOTS = process.env.DIRECTOR_SCREENSHOTS;
 
-it("keeps the chips and drafts of 0.8.0, and shows its settings as a row nothing uses", async () => {
+/**
+ * The rows named Director on the settings page of `pi`, opened from its start screen: what each says, and whether its icon
+ * is the one the plugin's button has there.
+ */
+async function directorRows(page: OpenedPage, pi: string): Promise<readonly { says: string; own: boolean }[]> {
+	const { browser } = page;
+	const icon = await browser.evaluate<string>(
+		`document.querySelector("[data-director-button] svg path").getAttribute("d")`,
+	);
+	await page.open(`/w/${pi}/settings`);
+	await browser.wait(`document.body.innerText.includes("Director")`);
+	return browser.evaluate(`[...document.querySelectorAll("li")]
+		.filter((row) => row.innerText.startsWith("Director"))
+		.map((row) => ({
+			says: row.innerText.trim(),
+			own: row.querySelector("svg path")?.getAttribute("d") === ${JSON.stringify(icon)},
+		}))`);
+}
+
+it("keeps the chips and drafts of 0.8.0, and shows its settings as the one row there is", async () => {
 	const plugin = updatable(V080);
 	const page = await openPage(
 		{ plugins: [plugin.folder, TEST_MODEL_PROVIDER], as: owner, viewport: DESKTOP, ownServer: "the plugin changes" },
@@ -98,13 +119,25 @@ it("keeps the chips and drafts of 0.8.0, and shows its settings as a row nothing
 		await has('[data-director-button="off"]');
 		assert.deepEqual(await chips("[data-composer]"), ["lamer217.director.off @Directoroff"]);
 
-		await page.open(`/w/${pi}/settings`);
-		await browser.wait(`document.body.innerText.includes("Director")`);
+		assert.deepEqual(await directorRows(page, pi), [{ says: "Director", own: true }]);
+		assert.doesNotMatch(await browser.evaluate<string>("document.body.innerText"), /A thing/);
 		await shot("2-settings");
-		const shown = await browser.evaluate<string>("document.body.innerText");
-		// Pi's name for a thing of a kind no plugin has.
-		assert.equal(shown.match(/^Director$/gm)?.length, 2);
-		assert.match(shown, /^Director\nA thing$/m);
+		assert.deepEqual(browser.errors, []);
+	} finally {
+		await page.close(context);
+	}
+});
+
+it("shows the settings of a new install as one row with the plugin's title and icon", async () => {
+	const page = await openPage({ plugins: [PLUGIN], as: owner, viewport: DESKTOP, ownServer: "its own seed" }, context);
+	const { browser, server } = page;
+	try {
+		const pi = await server.host.root(async (ctx) => (await ctx.get(Things, {})).pi({}, ctx), context);
+		await page.open(`/w/${pi}?app=pi.coding.app`);
+		await browser.wait(`document.querySelector('[data-director-button="set-up"]')`);
+		assert.deepEqual(await directorRows(page, pi), [{ says: "Director", own: true }]);
+		assert.doesNotMatch(await browser.evaluate<string>("document.body.innerText"), /A thing/);
+		if (SHOTS !== undefined) await browser.screenshot(join(SHOTS, "new-install-settings.png"));
 		assert.deepEqual(browser.errors, []);
 	} finally {
 		await page.close(context);

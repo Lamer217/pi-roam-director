@@ -432,19 +432,18 @@ describe("a running Pi on 0.8.0", () => {
 		for (const name of ["idle", "busy"]) await s.send(name, `Once more, ${name}.`);
 	});
 
-	it("takes 0.8.0 back with what it had, and today's plugin again with what was done on it", async () => {
+	it("takes 0.8.0 back with today's settings and the workers it had, and today's plugin again with all that was done", async () => {
 		const before = await directing();
-		const then = await s.settings();
 		await s.update(PLUGIN, NEW);
 		await s.finish("busy");
 		await s.save({ name: "new", about: "Since the update", model: s.model("high") });
 		await s.start("late", "new");
 		const now = await s.settings();
 
-		// Under a worker started since: 0.8.0 knows neither it nor the role.
+		// Under a worker started since, which 0.8.0 doesn't know. The settings are the same ones.
 		await s.update(V080, OLD);
 		assert.equal(await s.on(), true);
-		assert.deepEqual(await s.settings(), then);
+		assert.deepEqual(await s.settings(), now);
 		const back = await s.list();
 		assert.deepEqual(states(back), ["idle idle", "busy idle"]);
 		assert.deepEqual(lasting(back), lasting(before));
@@ -453,11 +452,12 @@ describe("a running Pi on 0.8.0", () => {
 		await s.start("back", "good");
 		await s.finish("back");
 		await s.change("exit");
-		await s.save({ name: "old", about: "Since going back", model: s.model("high") });
+		const old: Role = { name: "old", about: "Since going back", model: s.model("high") };
+		await s.save(old);
 
 		await s.update(PLUGIN, NEW);
 		assert.equal(await s.on(), true, "turned off only for 0.8.0");
-		assert.deepEqual(await s.settings(), now);
+		assert.deepEqual(await s.settings(), { ...now, roles: [...now.roles, old] });
 		assert.deepEqual(states(await s.list()), ["idle idle", "busy idle", "late idle"]);
 	});
 

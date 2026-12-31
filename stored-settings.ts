@@ -1,28 +1,39 @@
-// The form a settings thing is stored in, the same under the plugin's name and the one it had before
-// (settings-before.ts): the roles at their fixed levels, and beside them those on Auto.
-// A stored value belongs to its schema: a change here is a new version of today's (server.ts), and the old one's stays.
+// How the settings are stored: two values for each settings thing, the roles at their fixed levels with the default for
+// new chats, and beside them the roles on Auto. Names, versions and schemas are those of 0.8.0, which reads and writes the
+// same two: a change here is a new version, which 0.8.0 can't open.
 
-import { arr, bool, nul, obj, type Static, str, union } from "@earendil-works/pi-roam/v1";
+import { arr, bool, obj, type Static } from "@earendil-works/pi-roam/v1";
 import { ModelChoice } from "@earendil-works/pi-roam/v1/harness";
-import { FIRST_ROLES, type FixedRole, fixed, type Role } from "./contract.ts";
+import { before } from "./before-rename.ts";
+import { FIRST_ROLES, type FixedRole, FixedRoles, fixed, type Role, RoleName, RolesKind } from "./contract.ts";
 
-export const ListValues = obj({
-	roles: arr(obj({ name: str({ min: 1, max: 40 }), about: str({ max: 400 }), model: union([ModelChoice, nul()]) }), {
-		max: 20,
-	}),
-	onByDefault: bool(),
-});
+export const ListValues = obj({ roles: FixedRoles, onByDefault: bool() });
 export type ListValues = Static<typeof ListValues>;
 
 /** What nobody changed. */
 export const DEFAULTS: ListValues = { roles: FIRST_ROLES.map(fixed), onByDefault: true };
 
+export const StoredRoles = before.thingValue(RolesKind, "list", {
+	version: 2,
+	schema: ListValues,
+	empty: DEFAULTS,
+	// Version 1 (0.2) stored the roles alone.
+	migrate: (old) => ({ ...(old as { roles: FixedRole[] }), onByDefault: true }),
+});
+
 /**
- * The roles on Auto, each with the model it was put on Auto with. A role whose model or level was changed since by a
- * version that knows no Auto (0.3) no longer matches here, and stays at the level chosen there.
+ * The roles on Auto, each with the model it was put on Auto with. Beside the list and not in it, as 0.3 reads the list
+ * too: a role whose model or level it changed no longer matches here, and stays at the level chosen there.
  */
-export const AutoValues = arr(obj({ role: str({ min: 1, max: 40 }), model: ModelChoice }));
+export const AutoValues = arr(obj({ role: RoleName, model: ModelChoice }));
 export type AutoValues = Static<typeof AutoValues>;
+
+export const StoredAuto = before.thingValue(RolesKind, "auto", {
+	version: 1,
+	// No limit, as roles 0.3 removed or renamed stay in it.
+	schema: AutoValues,
+	empty: [],
+});
 
 export const autoOf = ({ name, model, auto }: Role): AutoValues =>
 	auto === true && model !== null ? [{ role: name, model }] : [];

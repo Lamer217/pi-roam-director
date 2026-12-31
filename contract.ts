@@ -20,6 +20,7 @@ import {
 } from "@earendil-works/pi-roam/v1";
 import { ModelChoice } from "@earendil-works/pi-roam/v1/harness";
 import { defineMentionType } from "@earendil-works/pi-roam/v1/mentions";
+import { before } from "./before-rename.ts";
 import { messages } from "./messages.ts";
 import { directorPlugin } from "./plugin.ts";
 
@@ -27,7 +28,7 @@ export const RoleName = str({ min: 1, max: 40 });
 
 const fixedRole = { name: RoleName, about: str({ max: 400 }), model: union([ModelChoice, nul()]) };
 
-/** A role at its fixed level, off Auto: how the list of roles is stored (server.ts). */
+/** A role as versions 1 and 2 of the settings have it, and as it is stored (stored-settings.ts). */
 export const FixedRole = obj(fixedRole);
 export type FixedRole = Static<typeof FixedRole>;
 
@@ -40,6 +41,7 @@ export const Role = obj({ ...fixedRole, auto: opt(lit(true)) });
 export type Role = Static<typeof Role>;
 
 export const MAX_ROLES = 20;
+export const FixedRoles = arr(FixedRole, { max: MAX_ROLES });
 export const Roles = arr(Role, { max: MAX_ROLES });
 
 /** `role` at its fixed level, off Auto. */
@@ -61,35 +63,53 @@ export const FIRST_ROLES: readonly Role[] = [
 	},
 ];
 
-/** The Director settings: one in Pi, and one more at each place that overrides it. The nearest applies. */
-export const RolesKind = directorPlugin.thing("roles", {
+/**
+ * Version 1, before new chats could start in the mode: the base of the kind's history. The kind keeps the name the plugin
+ * had up to 0.8 (before-rename.ts), also where the plugin is new: Pi finds a kind's things, what they store and who may
+ * use them by that name, and lets nobody remove the one it made. Another name would leave that one behind as a second
+ * row without a title.
+ */
+export const RolesKindV1 = before.thing("roles", {
 	version: 1,
 	make: { atLeast: editor, for: "people" },
 	override: true,
-	state: {
-		roles: Roles,
-		/** Whether new chats start in Director mode, where a role can be used. */
-		onByDefault: bool(),
-	},
+	state: { roles: FixedRoles },
 	methods: {
 		/** Writes `role` in place of the one named `was`, or adds it. */
-		saveRole: method(obj({ was: opt(RoleName), role: Role })),
+		saveRole: method(obj({ was: opt(RoleName), role: FixedRole })),
 		removeRole: method(obj({ name: RoleName })),
-		setOnByDefault: method(obj({ on: bool() })),
 	},
 	ticks: {
-		read: { label: messages.message("tickRead"), gives: ["roles", "onByDefault"], atLeast: viewer },
+		read: { label: messages.message("tickRead"), gives: ["roles"], atLeast: viewer },
 		use: { label: messages.message("tickUse"), for: "agents", gives: ["read"], atLeast: viewer },
 		edit: {
 			label: messages.message("tickEdit"),
 			for: "people",
-			gives: ["read", "saveRole", "removeRole", "setOnByDefault"],
+			gives: ["read", "saveRole", "removeRole"],
 			atLeast: editor,
 		},
 	},
-	input: obj({ roles: opt(Roles), onByDefault: opt(bool()) }),
+	input: obj({ roles: opt(FixedRoles) }),
 	seed: { name: "Director", input: {} },
 });
+
+/** Version 2, before roles could be on Auto. */
+export const RolesKindV2 = RolesKindV1.evolve(
+	(e) =>
+		e
+			/** Whether new chats start in Director mode, where a role can be used. */
+			.addState("onByDefault", bool())
+			.addMethod("setOnByDefault", obj({ on: bool() }), nul())
+			.changeTick("read", { gives: ["roles", "onByDefault"] })
+			.changeTick("edit", { gives: ["read", "saveRole", "removeRole", "setOnByDefault"] }),
+	{ input: obj({ roles: opt(FixedRoles), onByDefault: opt(bool()) }) },
+);
+
+/** The Director settings: one in Pi, and one more at each place that overrides it. The nearest applies. */
+export const RolesKind = RolesKindV2.evolve(
+	(e) => e.state("roles", Roles).args("saveRole", obj({ was: opt(RoleName), role: Role })),
+	{ input: obj({ roles: opt(Roles), onByDefault: opt(bool()) }) },
+);
 
 /**
  * Whether the mode is on, and how many workers the last exit asked to stop that aren't known to have stopped.
