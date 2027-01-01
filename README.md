@@ -21,7 +21,7 @@ pi-roam plugin install git:github.com/Lamer217/pi-roam-director
 That follows the repository. To stay on one version, name its tag:
 
 ```sh
-pi-roam plugin install git:github.com/Lamer217/pi-roam-director@v0.9.1
+pi-roam plugin install git:github.com/Lamer217/pi-roam-director@v0.10.0
 ```
 
 Or from npm:
@@ -55,6 +55,8 @@ The forked arrow beside Send shows whether Director mode is on, and a press chan
 Your first message settles the mode of a chat; after that only the button or **Turn off** changes it. Chats that an agent or a plugin starts are never switched on by themselves.
 
 Then write as usual. Pi decides how many workers to start, up to 12 working at once; idle, paused and finished ones don't count. It can steer, pause and resume each one. They show in Pi's own **Subagents** list, where you can watch, stop or message them yourself.
+
+Pi is told to write only when it has something for you: an answer, a finding you can use now, a question, a blocker, a refused role, an approval it needs, or the status you asked for. Otherwise its turn ends without text, for example after it starts a worker. Workers may then still be working: the **Subagents** list shows them.
 
 Pi reads text files and images you attached or mentioned itself. It is told to give work on other files, such as a PDF or a spreadsheet, to a worker and to check its answer against what you asked.
 
@@ -124,9 +126,9 @@ Up to 0.8 the plugin was named `roam.director`. For Pi Roam it is another plugin
 It takes one Apply and no restart. Workers may be working meanwhile: they go on and report to Pi. The best moment is while Pi itself isn't in the middle of an answer: a worker it is just starting on `auto` can be refused then, and has to be started again.
 
 1. For a copy to fall back on, stop Pi, copy the folder that `pi-roam paths` names as `data`, and start Pi again.
-2. **Installed from a folder:** put the files of 0.9.1 in that same folder, in place of all the old ones (`git checkout v0.9.1` does it in a clone). Then run `pi-roam apply`, or press **Apply** on the Plugins page. That page may say the plugin needs an install; it doesn't.
+2. **Installed from a folder:** put the files of 0.10.0 in that same folder, in place of all the old ones (`git checkout v0.10.0` does it in a clone). Then run `pi-roam apply`, or press **Apply** on the Plugins page. That page may say the plugin needs an install; it doesn't.
 
-   **To install from GitHub or npm instead:** install 0.9.1 first, with a command from [Install](#install). It says `not rolled out yet` and `served twice`, as the old one is still there. Then run `pi-roam plugin remove <the old folder>`, which brings 0.9.1 in. Between the two Pi keeps its limits but can't reach its workers. **Keep to this order:** with the old one removed first, Pi has no limits until 0.9.1 is installed.
+   **To install from GitHub or npm instead:** install 0.10.0 first, with a command from [Install](#install). It says `not rolled out yet` and `served twice`, as the old one is still there. Then run `pi-roam plugin remove <the old folder>`, which brings 0.10.0 in. Between the two Pi keeps its limits but can't reach its workers. **Keep to this order:** with the old one removed first, Pi has no limits until 0.10.0 is installed.
 3. Update Auto effort to 0.9 or later as well, if you use it. Both can go in the same Apply. Until then roles on `auto` run at their fixed level.
 4. Look at **Settings → Director** for your roles, and at a chat that was in Director mode: the line under the composer still says so. Ask Pi there to list its workers.
 
@@ -148,7 +150,7 @@ When you come forward again, each chat has the mode and workers it had here. Wha
 
 ### From 0.9.0
 
-0.9.0 was out for a few hours and kept its settings apart from the older ones. The first start of 0.9.1 takes over what you set there, for the whole Pi and for every project that isn't archived, and it counts instead of what 0.8 had. Projects archived at that moment are not imported, and the row marked "A thing" that 0.9.0 leaves in Settings stays, as Pi lets nobody remove it. Where you disabled Director on 0.9.0, or whom you gave a role on its settings, isn't taken over: do that again.
+0.9.0 was out for a few hours and kept its settings apart from the older ones. The first start of 0.9.1 or later takes over what you set there, for the whole Pi and for every project that isn't archived, and it counts instead of what 0.8 had. Projects archived at that moment are not imported, and the row marked "A thing" that 0.9.0 leaves in Settings stays, as Pi lets nobody remove it. Where you disabled Director on 0.9.0, or whom you gave a role on its settings, isn't taken over: do that again.
 
 ## Develop
 

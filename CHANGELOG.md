@@ -1,3 +1,11 @@
+## [0.10.0]
+
+### Changed
+
+- Pi is told not to spend text on announcing what it will do or which worker gets what, on "no results yet", or on promising to report back. It writes when it has something for you, such as an answer, a finding, a question, a blocker, a refused role, an approval it needs or the status you asked for, and otherwise ends its turn without text. Final reports stay complete, including what it did not verify.
+
+You can go back to 0.9.1 with your settings, chats and workers as they are.
+
 ## [0.9.1]
 
 ### Fixed

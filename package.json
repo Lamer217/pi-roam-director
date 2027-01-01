@@ -1,6 +1,6 @@
 {
 	"name": "@lamer217/pi-roam-director",
-	"version": "0.9.1",
+	"version": "0.10.0",
 	"description": "Pi plans and checks while workers on the models you choose do the work.",
 	"keywords": [
 		"pi-roam-plugin"

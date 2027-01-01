@@ -878,6 +878,28 @@ describe("mentions from before the plugin was renamed", () => {
 	});
 });
 
+it("the instructions have Pi write only what the person can use, and keep refusals and final reports", () => {
+	const prompt = instructions([{ name: "fast", about: "Small jobs", model: null }], new Set());
+	const rule = prompt.split("\n").find((line) => line.startsWith("- Answers reach you as messages")) ?? "";
+	assert.match(
+		rule,
+		/Write only when you have something for the person: the answer, a finding they can use now, a question or decision only they can settle, a blocker, a refused role, a needed approval, or the status they asked for\./,
+	);
+	assert.match(rule, /Otherwise end your turn without text/);
+	assert.match(
+		rule,
+		/no preamble before or between tool calls about your plans, which worker or role gets what, or what you will check yourself/,
+	);
+	assert.match(
+		rule,
+		/nothing after starting, steering or pausing workers, and nothing when one worker reports while others run unless you can give the person a finding now/,
+	);
+	assert.match(rule, /No recap, no "no results yet", no promise to report back/);
+	assert.match(rule, /Final reports stay complete, including what you did not verify/);
+	assert.match(prompt, /If a role is refused, tell the person why; never do without it silently/);
+	assert.doesNotMatch(prompt, /After starting work, end your turn instead of polling/);
+});
+
 describe("other plugins' tools in the instructions", () => {
 	const all = [...READERS, "agent_reach__accounts__x_search"];
 	const told = (...tools: string[]) => instructions([], new Set(tools));
